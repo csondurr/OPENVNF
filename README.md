@@ -27,7 +27,6 @@ Commercial wideband near-field EMC probe sets rated to 10–18 GHz cost **$3,000
 | :--- | :---: | :--- | :--- | :---: |
 | **`OpenVNF18G_HB_Probe`** | **100 MHz – 18 GHz** | $D = 0.85\text{ mm}$ shielded differential $H$-loop (`J1=H+`, `J3=H-`, 0.000 mm length-matched) + centered $E_z$ monopole (`J2=Ez`) | 4-Port VNA / Virtual Balun (or 1-Port SA hot-spot) | **KiCad 9.0 0-DRC + CST & ADS Verified** |
 | **`OpenVNF18G_CalKit_50mm`** | **10 MHz – 18 GHz** | Dual 50 mm `L1→L3` microstrips (`L2` voided, $h = 0.61\text{ mm}, W_{50} = 1.136\text{ mm}$): IEC 61967-3 Cal Line + 2x-Thru Coupon | VNA / SA Calibration & De-Embedding | **KiCad 9.0 0-DRC + CST & ADS Verified** |
-| **`OpenVNF-LB` (Low-Band Spec)** | **10 MHz – 2 GHz** | $D = 3.50\text{ mm}$ shielded diff. loop (+24.6 dB low-$f$ sensitivity) + onboard **Mini-Circuits `TC1-1-13MA+`** SMT 1:1 balun | 1-Port Spectrum Analyzer & VNA | **Analytical / Spec Locked** |
 
 ---
 
