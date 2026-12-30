@@ -1,6 +1,8 @@
 ﻿# OpenVNF-18G (FR4 Edition) — FREKDAL
 **Open-Source 10 MHz – 18 GHz Dual-Band Vector Near-Field EMC Probe & Calibration Kit**
 
+![OpenVNF-18G FREKDAL Kit](OpenVNF18G_FREKDAL_Preview.jpg)
+
 > **Engineered from first principles for the global EMC, RF, and hardware community.**  
 > Fabricable on standard **0.80 mm 4-Layer FR4 (`JLC04081H-3313`, OSP finish)** for ~$112–$161 complete kit BOM (replacing $3,000–$8,000 commercial equivalents), with **0-DRC-error KiCad 9.0 PCBs**, **ZERO-PEC CST Studio Suite 2025** & **Keysight ADS 2025 (`hpeesofsim`)** cross-verification, and full **IEC TS 61967-3 / IEEE Std 1309** calibration infrastructure.
 
@@ -83,14 +85,16 @@ Standard FR4 ($\tan\delta \approx 0.020$) introduces $\sim 0.96\text{ dB/cm}$ to
 
 All simulations strictly prohibit Perfect Electric Conductor (PEC) and lossless lines. Both **CST Studio Suite 2025** (3D Time-Domain, `-50 dB` accuracy, `0.01–25 GHz`) and **Keysight ADS 2025 (`hpeesofsim`)** use real annealed Copper ($\sigma = 5.8 \times 10^7\text{ S/m}$, $R_q = 0.8\,\mu\text{m}$) and lossy FR4 (`JLC04081H-3313`).
 
-| Freq (GHz) | CST `L1→L3` Cal $S_{11}$ (dB) | CST Cal $S_{21}$ (20 mm, dB) | ADS Cal $S_{33}$ (50 mm, dB) | ADS 40 mm `3313` Shaft (dB) | CST True $90^\circ$ $\text{ESR}_H$ (dB) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **0.11** | -21.17 | -0.92 | -57.44 | -0.11 | **45.95** |
-| **1.01** | -22.73 | -0.83 | -42.33 | -0.44 | **45.98** |
-| **6.01** | -29.60 | -0.48 | -37.10 | -1.58 | **49.31** |
-| **10.01** | -34.88 | -0.71 | -48.81 | -2.36 | **55.57** |
-| **18.00** | **-36.63** | **-1.22** | **-37.93** | **-3.83** | **42.68** |
-| **25.00** | -34.23 | -1.82 | -28.25 | -5.03 | **44.62** |
+| Freq (GHz) | CST `L1→L3` Cal $S_{11}$ (dB) | CST Cal $S_{21}$ (20 mm, dB) | CST $S_{d1}(0^\circ)$ (dB) | CST $E_z(0^\circ)$ (dB) | CST True $90^\circ$ $\text{ESR}_H$ (dB) | ADS 40 mm `3313` Shaft (dB) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0.11** | -22.01 | -0.92 | -71.98 | -92.00 | **25.30** | -0.11 |
+| **1.01** | -22.81 | -0.86 | -70.43 | -81.75 | **30.76** | -0.44 |
+| **6.01** | -28.59 | -0.47 | -60.97 | -83.90 | **31.43** | -1.58 |
+| **10.01** | -36.12 | -0.69 | **-55.17** | -71.22 | **23.46** | -2.36 |
+| **14.78** | -38.19 | -0.97 | **-56.50** | -80.74 | **26.64** | -3.11 |
+| **18.00** | **-36.14** | **-1.18** | **-56.35** | -81.62 | **23.44** | **-3.83** |
+| **22.00** | -30.06 | -1.49 | -51.10 *(SRF)* | -59.97 | **25.41** | -4.53 |
+| **25.00** | -30.94 | -1.73 | -63.27 | -68.93 | **25.32** | -5.03 |
 
 * **CST 3D vs. ADS 2025 Convergence:** At 18 GHz, the `L1→L3` calibration line insertion loss is **-1.22 dB** (20 mm) in CST 3D and **-3.04 dB** (50 mm) in ADS 2025 (scaling to **-1.216 dB** for 20 mm — **0.004 dB agreement!**).
 * **Practical Hardware Skew Margin (`scripts/fr4_3313_exact.py`):** Under worst-case $\pm 2.0^\circ$ phase skew and $\pm 0.2\text{ dB}$ amplitude imbalance at 18 GHz, practical hardware differential CMRR is **33.59 dB**, yielding **48.6 dB** combined $\text{ESR}_H$ (exceeding the $\ge 20\text{ dB}$ spec by +28.6 dB).
