@@ -1,0 +1,28 @@
+﻿; OpenVNF-18G (FR4 — Exact JLC04081H-3313) — Keysight ADS 2025 Real-Loss Verification
+; ZERO PEC / ZERO ideal lossless lines: real Copper (5.8e7 S/m, Rough=0.8 um) + FR4 3313
+
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="OpenVNF18G_FR4_3313"
+
+; 1. Real Lossy FR4 Microstrip Calibration Line (L1->L3, L2 voided: h=0.61mm, er=4.34, tand=0.020, 1oz Cu=35um)
+model MSub_Cal MSUB H=0.61 mm Er=4.34 Mur=1 Cond=5.8e7 Hu=1.0e+33 mm T=0.035 mm TanD=0.020 Rough=0.8 um
+
+; --- TESTBENCH A: 40 mm Lossy JLC04081H-3313 Stripline Shaft (W=0.139mm, er_eff=4.11, tand=0.019, alpha_c=31.0 dB/m @ 18G) ---
+Port:P1 n1 0 Num=1 Z=50 Ohm
+TLINP:SL_Shaft n1 n2 Z=50 Ohm L=40 mm K=4.11 Mur=1 A=31.0 F=18 GHz TanD=0.019 TanM=0 Sigma=0
+Port:P2 n2 0 Num=2 Z=50 Ohm
+
+; --- TESTBENCH B: 50 mm 50-Ohm FR4 Calibration Microstrip Line (L1->L3, h=0.61mm, W=1.136mm) ---
+Port:P3 n3 0 Num=3 Z=50 Ohm
+MLIN:ML_Cal n3 n4 Subst="MSub_Cal" W=1.136 mm L=50 mm
+Port:P4 n4 0 Num=4 Z=50 Ohm
+
+; --- TESTBENCH C: Cascaded D=0.85mm Differential Loop (Half-Circuit) + 40 mm Lossy 3313 Shaft ---
+Port:P5 n5 0 Num=5 Z=50 Ohm
+R:R_cu n5 n5a R=0.18 Ohm
+L:L_loop n5a n5b L=0.62 nH
+C:C_par n5b 0 C=0.078 pF
+TLINP:SL_Probe n5b n6 Z=50 Ohm L=40 mm K=4.11 Mur=1 A=31.0 F=18 GHz TanD=0.019 TanM=0 Sigma=0
+Port:P6 n6 0 Num=6 Z=50 Ohm
+
+SweepPlan:Plan1 Start=10 MHz Stop=25 GHz Step=100 MHz
+S_Param:SP1 SweepVar="freq" SweepPlan="Plan1"

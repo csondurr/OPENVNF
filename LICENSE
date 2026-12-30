@@ -1,0 +1,14 @@
+﻿OpenVNF-18G (FR4 Edition) Dual-License:
+- Hardware (KiCad PCBs, Gerbers, OpenSCAD mechanicals, CST/ADS models): CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0)
+- Software & Scripts (Python synthesis, de-embedding, build scripts): MIT License
+
+Copyright (c) 2026 OpenVNF-18G Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the software
+and associated documentation files, to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE HARDWARE AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
