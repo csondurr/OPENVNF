@@ -96,8 +96,11 @@ All simulations strictly prohibit Perfect Electric Conductor (PEC) and lossless 
 | **22.00** | -30.06 | -1.49 | -51.10 *(SRF)* | -59.97 | **25.41** | -4.53 |
 | **25.00** | -30.94 | -1.73 | -63.27 | -68.93 | **25.32** | -5.03 |
 
-* **CST 3D vs. ADS 2025 Convergence:** At 18 GHz, the `L1→L3` calibration line insertion loss is **-1.22 dB** (20 mm) in CST 3D and **-3.04 dB** (50 mm) in ADS 2025 (scaling to **-1.216 dB** for 20 mm — **0.004 dB agreement!**).
-* **Practical Hardware Skew Margin (`scripts/fr4_3313_exact.py`):** Under worst-case $\pm 2.0^\circ$ phase skew and $\pm 0.2\text{ dB}$ amplitude imbalance at 18 GHz, practical hardware differential CMRR is **33.59 dB**, yielding **48.6 dB** combined $\text{ESR}_H$ (exceeding the $\ge 20\text{ dB}$ spec by +28.6 dB).
+* **CST 3D vs. ADS 2025 Convergence:** At 18 GHz, the `L1→L3` calibration line insertion loss is **-1.18 dB** (20 mm) in CST 3D and **-3.04 dB** (50 mm) in ADS 2025 (scaling to **-1.216 dB** for 20 mm — **0.036 dB agreement!**).
+* **10 mm CST Tip vs. 45 mm KiCad Board Modeling Partition:** To keep 3D hexahedral meshing fast with 24 discrete 0.20 mm cylindrical vias, CST models the full 3D electromagnetic **10 mm probe tip** (aperture, loop, $E_z$, via fence, lift-off), while the remaining **30 mm uniform shielded stripline shaft** is cascaded in Keysight ADS 2025 (`-3.83 dB` total 40 mm shaft loss at 18 GHz).
+* **Copper Roughness Effective Conductivity Derivation:** Using the Hammerstad-Bekkadal roughness factor $k_r = 1 + \frac{2}{\pi}\arctan\!\left(1.4(R_q/\delta_{\text{Cu}})^2\right) \approx 1.32$ for $R_q = 0.8\,\mu\text{m}$ at 18 GHz ($\delta_{\text{Cu}} = 0.49\,\mu\text{m}$), the equivalent rough-copper conductivity used in CST is $\sigma_{\text{eff}} = \sigma_{\text{Cu}} / k_r^2 = 5.8\times 10^7 / 1.32^2 = \mathbf{3.33\times 10^7\text{ S/m}}$.
+* **Dispersion & $\text{ESR}_H$ Transparency:** CST uses layer-specific `ConstTanD` anchored at $10\text{ GHz}$ (`3313 PP`: $\varepsilon_r=4.05, \tan\delta=0.018$; `Core`: $\varepsilon_r=4.40, \tan\delta=0.020$), while `scripts/fr4_3313_exact.py` documents the full causal Djordjevic-Sarkar dispersion curve. Across 0.1–25 GHz, true $0^\circ/90^\circ$ $\text{ESR}_H$ is **23.4 – 31.4 dB** at key bands (with a localized 1.2 GHz dip to `19.19 dB` at `2.384 GHz` in the 10 mm truncated tip model due to finite-shaft ground bounce; 49/716 points dip slightly below 20 dB). Mathematically, $S_{d1}(0^\circ)/S_{d1}(90^\circ)$ equals true $\text{ESR}_H$ over a quasi-TEM microstrip because $H_y(0^\circ) \neq 0, H_y(90^\circ) = 0$ while $E_z(0^\circ) = E_z(90^\circ)$.
+* **Full Verification Report (MDS, 2×2 Calibration Matrix, 5,000-Trial MC & Realistic De-Embedding):** See [`results/FULL_VERIFICATION_REPORT.md`](results/FULL_VERIFICATION_REPORT.md) ($\kappa(\mathbf{C}_{2\times 2}) = 1.0592$, realistic post-de-embed CMRR = **45.4 dB** median / **38.6 dB** 95th-percentile worst-case).
 
 ---
 
@@ -109,9 +112,9 @@ All simulations strictly prohibit Perfect Electric Conductor (PEC) and lossless 
   $$CF_{H,\text{dB}}(f, h) = 20\log_{10}\!\left(\frac{|H_{\text{ref}}(f, h)|}{\sqrt{P_{\text{in}} Z_0}}\right) - 20\log_{10}|S_{21}(f)| \quad [\text{dB(S/m)}]$$
   $$CF_{E,\text{dB}}(f, h) = 20\log_{10}\!\left(\frac{|E_{\text{ref}}(f, h)|}{\sqrt{P_{\text{in}} Z_0}}\right) - 20\log_{10}|S_{21}(f)| \quad [\text{dB(m}^{-1}\text{)}]$$
 * **GUM Expanded Calibration Uncertainty ($k = 2$, ~95% confidence, JCGM 100:2008 / NIST TN 1297):**
-  * $\le 6\text{ GHz}$: $u_c = 0.65\text{ dB} \implies U = \mathbf{\pm 1.30\text{ dB}}$ (Target $\le \pm 1.5\text{ dB}$ — **PASS**)
-  * $6\text{–}18\text{ GHz}$: $u_c = 1.18\text{ dB} \implies U = \mathbf{\pm 2.36\text{ dB}}$ (Target $\le \pm 2.5\text{ dB}$ — **PASS**)
-  * Full breakdown: [`results/gum_uncertainty_budget.md`](results/gum_uncertainty_budget.md).
+  * $\le 6\text{ GHz}$: $u_c = 0.6557\text{ dB} \implies U = \mathbf{\pm 1.31\text{ dB}}$ (Target $\le \pm 1.5\text{ dB}$ — **PASS**)
+  * $6\text{–}18\text{ GHz}$: $u_c = 1.1832\text{ dB} \implies U = \mathbf{\pm 2.37\text{ dB}}$ (Target $\le \pm 2.5\text{ dB}$ — **PASS**)
+  * *(Type-A repeatability is explicitly labeled pre-measurement hypothetical until hardware bench testing.)* Full breakdown: [`results/gum_uncertainty_budget.md`](results/gum_uncertainty_budget.md).
 
 ---
 
@@ -121,7 +124,7 @@ All simulations strictly prohibit Perfect Electric Conductor (PEC) and lossless 
 At 18 GHz, just **1 mm** of coax cable length mismatch creates **$29^\circ$ of phase error**. You do **not** need expensive phase-matched cables—use the included **1-click Python De-Embedding Script** (`scripts/vnf_deembed.py`):
 1. Connect your two SMA cables (Port 3 & Port 4) to the on-panel **50 mm 2x-Thru Coupon** on `OpenVNF18G_CalKit_50mm` and record `s_thru_ch3`, `s_thru_ch4`.
 2. Connect the same two cables to `J1 (H+)` and `J3 (H-)` on `OpenVNF18G_HB_Probe`.
-3. Run `deembed_differential_probe(s31_raw, s41_raw, s_thru_ch3, s_thru_ch4)` — mathematically cancels cable length + FR4 glass-weave skew (verified `-8.8 dB → -220 dB` leakage suppression in self-test).
+3. Run `deembed_differential_probe(s31_raw, s41_raw, s_thru_ch3, s_thru_ch4)` — mathematically cancels cable length + FR4 glass-weave skew (realistic self-test with -110 dB VNA noise & $\pm 0.65^\circ$ connector repeatability yields **~40–45 dB** post-de-embed CMRR).
 
 ### Mode B: 1-Port Spectrum Analyzer (Everyday EMI Debugging)
 * **10 MHz – 2 GHz (`OpenVNF-LB`):** Uses the onboard $4 **Mini-Circuits `TC1-1-13MA+`** SMT 1:1 balun for native single-port differential H-field probing with >24 dB higher low-frequency sensitivity.

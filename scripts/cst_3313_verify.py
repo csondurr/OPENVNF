@@ -18,7 +18,7 @@ import cst.results
 
 PROJ_0  = r"D:\AI-Workspace\OpenVNF-18G\CST\OpenVNF18G_Master5P_v2_0deg.cst"
 PROJ_90 = r"D:\AI-Workspace\OpenVNF-18G\CST\OpenVNF18G_Master5P_v2_90deg.cst"
-OUT_CSV = r"D:\AI-Workspace\OpenVNF-18G\results\cst_master5p_verified.csv"
+OUT_CSV = r"D:\AI-Workspace\OpenVNF-18G\results\cst_3313_verified.csv"
 
 pids = cst.interface.running_design_environments()
 de = cst.interface.DesignEnvironment.connect(pids[0]) if pids else cst.interface.DesignEnvironment()

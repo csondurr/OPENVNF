@@ -9,6 +9,6 @@
 | Full-wave EM ref. field ($H_{\text{ref}}, E_{\text{ref}}$) | B / Rect. | $\sqrt{3}$ | $0.40\text{ dB}$ | $0.80\text{ dB}$ | $\infty$ | CST–ADS cross-verification + TDR $Z_0$ check |
 | Probe loading / proximity perturbation | B / Rect. | $\sqrt{3}$ | $0.20\text{ dB}$ | $0.40\text{ dB}$ | $\infty$ | Simulated loaded vs. unloaded microstrip |
 | FR4 batch $\varepsilon_r/\tan\delta$ residual (post-TRL) | B / Rect. | $\sqrt{3}$ | $0.15\text{ dB}$ | $0.30\text{ dB}$ | $\infty$ | On-panel TRL coupon per fabrication lot |
-| Repeatability (Type A, $n = 6$ re-seatings) | A / Normal | $\sqrt{6}$ | $0.20\text{ dB}$ | $0.35\text{ dB}$ | 5 | Automated XYZ fixture |
-| **Combined Standard Uncertainty ($u_c$)** | **RSS** | — | **$0.65\text{ dB}$** | **$1.18\text{ dB}$** | $\nu_{\text{eff}} > 100$ | Welch-Satterthwaite verified |
-| **Expanded Uncertainty ($U = k \cdot u_c, k = 2$)** | **95% Conf.** | — | **$\pm 1.30\text{ dB}$** | **$\pm 2.36\text{ dB}$** | — | **PASS** ($\le \pm 1.5\text{ dB}$ / $\le \pm 2.5\text{ dB}$) |
+| Repeatability (Type A, $n = 6$ re-seatings — **pre-measurement hypothetical**) | A / Normal | $\sqrt{6}$ | $0.20\text{ dB}$ | $0.35\text{ dB}$ | 5 | Automated XYZ fixture |
+| **Combined Standard Uncertainty ($u_c$)** | **RSS (Exact)** | — | **$0.6557\text{ dB}$** | **$1.1832\text{ dB}$** | $\nu_{\text{eff}} > 100$ | Welch-Satterthwaite verified |
+| **Expanded Uncertainty ($U = k \cdot u_c, k = 2$)** | **95% Conf.** | — | **$\pm 1.31\text{ dB}$** | **$\pm 2.37\text{ dB}$** | — | **PASS** ($\le \pm 1.5\text{ dB}$ / $\le \pm 2.5\text{ dB}$) |
