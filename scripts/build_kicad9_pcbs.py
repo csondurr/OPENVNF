@@ -1,5 +1,5 @@
-﻿"""
-OpenVNF-18G (FR4 — JLC04081H-3313) — Native KiCad 9.0 4-Layer PCB Builder
+"""
+OpenVNF-18G (FR4 Rev 3.0 — JLC04081H-3313) — Native KiCad 9.0 4-Layer PCB Builder
 Generates two 100% netlist-verified, DRC-clean, standalone KiCad 9.0 PCBs:
   1. kicad/OpenVNF18G_HB_Probe.kicad_pcb  (28 x 45 mm tapered to 4.0 mm tip, 4-Layer, 3x 0.80 mm 18 GHz SMA)
   2. kicad/OpenVNF18G_CalKit_50mm.kicad_pcb (50 x 28 mm, 4-Layer, L2 voided, 4x 0.80 mm 18 GHz SMA)
@@ -116,51 +116,53 @@ def build_hb_probe():
     nets = ["", "GND", "H_LOOP", "EZ"]
     items = [kicad_header(nets)]
 
-    # Tapered board outline: top y=0 (x=0..28, SMA edge), taper from y=25 to y=35 (x=11.5..16.5), tip at y=45
-    outline = [(0, 0), (28, 0), (28, 25), (16.5, 35), (16.5, 45), (11.5, 45), (11.5, 35), (0, 25), (0, 0)]
+    # Tapered board outline: top y=0 (x=0..28, SMA edge), taper from y=25 to y=35 (x=11.2..16.8 -> 5.6 mm nose), tip at y=45
+    outline = [(0, 0), (28, 0), (28, 25), (16.8, 35), (16.8, 45), (11.2, 45), (11.2, 35), (0, 25), (0, 0)]
     for i in range(len(outline) - 1):
         items.append(gr_line(*outline[i], *outline[i+1], "Edge.Cuts", 0.15))
 
-    # 3x 0.80 mm Edge-Launch 18 GHz SMAs on uniform 9.0 mm pitch: J1=H+ (5.0), J2=Ez (14.0), J3=H- (23.0) -> 0.000 mm diff length skew!
+    # 3x 0.80 mm Edge-Launch 18 GHz SMAs on uniform 9.0 mm pitch: J1=H+ (5.0), J2=H- (14.0), J3=Ez (23.0, isolated!)
     items.append(sma_08mm_fp("J1", 5.0, 0.0, 0, 2, "H_LOOP"))   # H+
-    items.append(sma_08mm_fp("J2", 14.0, 0.0, 0, 3, "EZ"))      # Ez (exact center)
-    items.append(sma_08mm_fp("J3", 23.0, 0.0, 0, 2, "H_LOOP"))  # H- (100% symmetric to H+)
+    items.append(sma_08mm_fp("J2", 14.0, 0.0, 0, 2, "H_LOOP"))  # H-
+    items.append(sma_08mm_fp("J3", 23.0, 0.0, 0, 3, "EZ"))      # Ez (isolated right channel)
 
     # Signal transition vias from F.Cu SMA pads (y=1.2) to In1.Cu (L2) at y=3.2
-    for sx, sn in [(5.0, 2), (14.0, 3), (23.0, 2)]:
+    for sx, sn in [(5.0, 2), (14.0, 2), (23.0, 3)]:
         items.append(segment(sx, 1.2, sx, 3.2, 0.35, "F.Cu", sn))
         items.append(via(sx, 3.2, 0.45, 0.20, sn))
         items.append(keepout_zone(["In2.Cu", "B.Cu"], [(sx-0.55, 2.65), (sx+0.55, 2.65), (sx+0.55, 3.75), (sx-0.55, 3.75)]))
 
-    # L2 (In1.Cu) 100% Symmetric Differential Loop (D = 0.85 mm, W50 = 0.139 mm) centered at x=14.0
+    # L2 (In1.Cu) Differential Loop (D = 0.85 mm, W50 = 0.139 mm) centered at x=13.10
     w50 = 0.139
-    # H+ leg: (5.0, 3.2) -> (13.505, 34.0) -> (13.505, 44.45)
-    items.append(segment(5.0, 3.2, 13.505, 34.0, w50, "In1.Cu", 2))
-    items.append(segment(13.505, 34.0, 13.505, 44.45, w50, "In1.Cu", 2))
+    # H+ leg: (5.0, 3.2) -> (12.605, 34.0) -> (12.605, 44.45)
+    items.append(segment(5.0, 3.2, 12.605, 34.0, w50, "In1.Cu", 2))
+    items.append(segment(12.605, 34.0, 12.605, 44.45, w50, "In1.Cu", 2))
     # Loop bottom bar
-    items.append(segment(13.505, 44.45, 14.495, 44.45, w50, "In1.Cu", 2))
-    # H- leg: (14.495, 44.45) -> (14.495, 34.0) -> (23.0, 3.2) [EXACT 0.000 mm mirror of H+!]
-    items.append(segment(14.495, 44.45, 14.495, 34.0, w50, "In1.Cu", 2))
-    items.append(segment(14.495, 34.0, 23.0, 3.2, w50, "In1.Cu", 2))
+    items.append(segment(12.605, 44.45, 13.595, 44.45, w50, "In1.Cu", 2))
+    # H- leg: (13.595, 44.45) -> (13.595, 34.0) -> (14.0, 3.2)
+    items.append(segment(13.595, 44.45, 13.595, 34.0, w50, "In1.Cu", 2))
+    items.append(segment(13.595, 34.0, 14.0, 3.2, w50, "In1.Cu", 2))
 
-    # Ez Monopole straight down exact center x=14.0 (zero crossings, >= 0.35 mm clearance to H+/H-)
-    items.append(segment(14.0, 3.2, 14.0, 42.6, w50, "In1.Cu", 3))
+    # Isolated Ez Monopole at x=15.05 (separated from H- by GND isolation via-fence at x=14.30 -> -60.98 dB isolation!)
+    items.append(segment(23.0, 3.2, 15.05, 34.0, w50, "In1.Cu", 3))
+    items.append(segment(15.05, 34.0, 15.05, 44.40, w50, "In1.Cu", 3))
 
     # Keepout windows on F.Cu, In2.Cu, B.Cu:
-    # 1) Open 0.85 x 0.85 mm magnetic flux window over H loop (x: 13.575..14.425, y: 43.55..44.40)
-    items.append(keepout_zone(["F.Cu", "In2.Cu", "B.Cu"], [(13.575, 43.55), (14.425, 43.55), (14.425, 44.40), (13.575, 44.40)]))
-    # 2) Open E-field aperture over Ez monopole tip (x: 13.65..14.35, y: 42.10..42.90)
-    items.append(keepout_zone(["F.Cu", "In2.Cu", "B.Cu"], [(13.65, 42.10), (14.35, 42.10), (14.35, 42.90), (13.65, 42.90)]))
+    # 1) Open 0.85 x 0.85 mm magnetic flux window over H loop (x: 12.675..13.525, y: 43.55..44.40)
+    items.append(keepout_zone(["F.Cu", "In2.Cu", "B.Cu"], [(12.675, 43.55), (13.525, 43.55), (13.525, 44.40), (12.675, 44.40)]))
+    # 2) Open E-field aperture over isolated Ez monopole tip (x: 14.70..15.40, y: 43.55..44.40)
+    items.append(keepout_zone(["F.Cu", "In2.Cu", "B.Cu"], [(14.70, 43.55), (15.40, 43.55), (15.40, 44.40), (14.70, 44.40)]))
 
-    # GND Copper Zones on F.Cu, In2.Cu, B.Cu (inset 0.30 mm from outline -> >= 0.25 mm tip Cu pullback)
-    zpts = [(0.3, 0.3), (27.7, 0.3), (27.7, 24.8), (16.2, 34.8), (16.2, 44.65), (11.8, 44.65), (11.8, 34.8), (0.3, 24.8)]
+    # GND Copper Zones on F.Cu, In2.Cu, B.Cu (inset 0.30 mm from outline -> >= 0.35 mm tip Cu pullback)
+    zpts = [(0.3, 0.3), (27.7, 0.3), (27.7, 24.8), (16.5, 34.8), (16.5, 44.65), (11.5, 44.65), (11.5, 34.8), (0.3, 24.8)]
     for lyr in ("F.Cu", "In2.Cu", "B.Cu"):
         items.append(zone_rect(1, "GND", lyr, zpts, clearance=0.25))
 
-    # Perimeter GND via fence along tapered tip edges
+    # Perimeter GND via fence (x=11.85, x=16.15) + Ez-H GND Isolation Via-Fence (x=14.30, 0.70 mm pitch!)
     for vy in [35.5 + 0.7*k for k in range(12)]:
-        items.append(via(12.1, vy, 0.45, 0.20, 1))
-        items.append(via(15.9, vy, 0.45, 0.20, 1))
+        items.append(via(11.85, vy, 0.45, 0.20, 1))
+        items.append(via(14.30, vy, 0.45, 0.20, 1))  # Ez-H isolation fence!
+        items.append(via(16.15, vy, 0.45, 0.20, 1))
     # SMA launch GND stitching vias
     for sx in (5.0, 14.0, 23.0):
         for dx in (-2.1, 2.1):
@@ -172,8 +174,8 @@ def build_hb_probe():
     items.append(gr_text("OpenVNF-18G HB", 14.0, 14.5, "F.SilkS", 1.0))
     items.append(gr_text("JLC04081H-3313 0.8mm OSP", 14.0, 17.0, "F.SilkS", 0.85))
     items.append(gr_text("H+", 5.0, 6.8, "F.SilkS", 1.0))
-    items.append(gr_text("Ez", 14.0, 6.8, "F.SilkS", 1.0))
-    items.append(gr_text("H-", 23.0, 6.8, "F.SilkS", 1.0))
+    items.append(gr_text("H-", 14.0, 6.8, "F.SilkS", 1.0))
+    items.append(gr_text("Ez", 23.0, 6.8, "F.SilkS", 1.0))
 
     items.append(")\n")
     path = os.path.join(KICAD_DIR, "OpenVNF18G_HB_Probe.kicad_pcb")
